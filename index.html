@@ -1,0 +1,795 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="light only">
+  <meta name="theme-color" content="#f8fafc">
+  <title>スクショ上下カット＆noteサムネ作成機</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-sub: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.22);
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 12px 32px;
+    }
+
+    .header {
+      margin-bottom: 12px;
+      padding: 2px 2px 0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 上部タブ切替 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .value-badge {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* ファイル選択ボタン */
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+
+    .file-btn:active {
+      background: #dbeafe;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    /* セグメント切替 */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* プリセットボタン */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .preset-btn span.pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .preset-btn.active span.pct {
+      color: var(--accent);
+    }
+
+    /* スクショプレビュー＋カットライン */
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      line-height: 0;
+    }
+
+    .preview-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .mask-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      background: var(--danger-soft);
+      transition: background 0.15s ease;
+    }
+
+    .mask-overlay.black-mode {
+      background: rgba(0, 0, 0, 0.92);
+    }
+
+    .mask-top {
+      top: 0;
+      height: 5.5%;
+    }
+
+    .mask-bottom {
+      bottom: 0;
+      height: 12%;
+    }
+
+    .cut-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      margin-top: -18px;
+      cursor: ns-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .cut-line::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 3px;
+      background: var(--danger);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .cut-handle {
+      position: absolute;
+      right: 8px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      line-height: 1.2;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      text-align: center;
+    }
+
+    .size-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-sub);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* サムネ切替ストリップ */
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      margin-top: 4px;
+    }
+
+    .thumb-item {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border-light);
+      padding: 0;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .thumb-item.active {
+      border-color: var(--accent);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* メインボタン */
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .primary-btn:active {
+      background: var(--accent-dark);
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .secondary-btn:active {
+      background: var(--surface-sub);
+    }
+
+    /* 個別保存リスト */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .batch-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .batch-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .batch-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .batch-dims {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .batch-save-btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .batch-save-btn.done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* モード2：noteサムネ枠 */
+    .note-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1280 / 670;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .note-stage:active {
+      cursor: grabbing;
+    }
+
+    .note-stage img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+      max-height: none;
+      pointer-events: none;
+      transform-origin: top left;
+    }
+
+    .note-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .note-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 16px;
+    }
+
+    /* ズームスライダー */
+    .slider-wrap {
+      margin-top: 12px;
+    }
+
+    .range-input {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .format-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>スクショ上下カット＆noteサムネ作成機</h1>
+      <p>端末内だけで処理・保存（元画像は変更されません）</p>
+    </header>
+
+    <nav class="mode-tabs" aria-label="モード切替">
+      <button type="button" class="mode-tab active" data-tab="crop">スクショ上下消去</button>
+      <button type="button" class="mode-tab" data-tab="note">noteサムネ作成</button>
+    </nav>
+
+    <!-- ================= モード1：スクショ上下消去 ================= -->
+    <section id="panel-crop" class="panel active">
+      <div class="card">
+        <label class="file-btn" for="crop-file-input">
+          ＋ スクショを選択（複数枚まとめて可）
+        </label>
+        <input id="crop-file-input" class="file-input" type="file" accept="image/*" multiple>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>消去方式</span>
+        </div>
+        <div class="seg-group">
+          <button type="button" class="seg-btn active" data-erase-mode="trim">切り取り（トリミング）</button>
+          <button type="button" class="seg-btn" data-erase-mode="fill">塗りつぶし（黒塗り）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>上部の消去位置</span>
+          <span id="top-pct-badge" class="value-badge">上から 5.5%</span>
+        </div>
+        <div class="preset-row" id="top-presets">
+          <button type="button" class="preset-btn" data-side="top" data-val="0">
+            なし<span class="pct">0%</span>
+          </button>
+          <button type="button" class="preset-btn active" data-side="top" data-val="5.5">
+            標準<span class="pct">5.5%</span>
+          </button>
+          <button type="button" class="preset-btn" data-side="top" data-val="13.5">
+            深め<span class="pct">13.5%</span>
+          </button>
+        </div>
+
+        <div class="section-label">
+          <span>下部の消去位置</span>
+          <span id="bottom-pct-badge" class="value-badge">下から 12.0%</span>
+        </div>
+        <div class="preset-row" id="bottom-presets">
+          <button type="button" class="preset-btn" data-side="bottom" data-val="0">
+            なし<span class="pct">0%</span>
+          </button>
+          <button type="button" class="preset-btn active" data-side="bottom" data-val="12.0">
+            標準<span class="pct">12.0%</span>
+          </button>
+          <button type="button" class="preset-btn" data-side="bottom" data-val="19.5">
+            深め<span class="pct">19.5%</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="crop-preview-card" class="card hidden">
+        <div class="section-label">
+          <span>プレビュー（赤い線を上下スライドして微調整）</span>
+          <button type="button" id="crop-clear-btn" class="secondary-btn">画像クリア</button>
+        </div>
+
+        <div class="preview-wrap">
+          <div id="preview-stage" class="preview-stage">
+            <img id="preview-img" alt="プレビュー">
+            <div id="mask-top" class="mask-overlay mask-top"></div>
+            <div id="mask-bottom" class="mask-overlay mask-bottom"></div>
+            <div id="line-top" class="cut-line" style="top: 5.5%;">
+              <span id="handle-top" class="cut-handle">上 5.5%</span>
+            </div>
+            <div id="line-bottom" class="cut-line" style="top: 88%;">
+              <span id="handle-bottom" class="cut-handle">下 12.0%</span>
+            </div>
+          </div>
+          <div id="crop-size-info" class="size-info">-</div>
+          <p class="hint-text">調整位置は自動記憶され、次回起動時も引き継がれます。</p>
+        </div>
+
+        <div id="thumb-strip" class="thumb-strip hidden"></div>
+      </div>
+
+      <div id="crop-export-card" class="card hidden">
+        <button type="button" id="batch-download-btn" class="primary-btn">
+          すべて連続保存（PNG）
+        </button>
+        <p id="crop-status" class="status-msg"></p>
+        <div id="batch-list" class="batch-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= モード2：noteサムネ作成 ================= -->
+    <section id="panel-note" class="panel">
+      <div class="card">
+        <label class="file-btn" for="note-file-input">
+          ＋ サムネ元の画像を選択
+        </label>
+        <input id="note-file-input" class="file-input" type="file" accept="image/*">
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>1280 : 670 固定比率枠（画像を指で移動）</span>
+          <span class="value-badge">出力 1280×670px</span>
+        </div>
+
+        <div id="note-stage" class="note-stage">
+          <div id="note-empty" class="note-empty">画像を選ぶと、ここに 1280 : 670 の比率枠で表示されます</div>
+          <img id="note-img" class="hidden" alt="noteサムネ編集中">
+          <div id="note-grid" class="note-grid hidden"></div>
+        </div>
+
+        <div id="note-controls" class="hidden">
+          <div class="slider-wrap">
+            <div class="section-label">
+              <span>拡大率</span>
+              <span id="note-zoom-badge" class="value-badge">100%</span>
+            </div>
+            <input id="note-zoom" class="range-input" type="range" min="100" max="300" step="1" value="100">
+          </div>
+          <div class="action-row">
+            <span class="hint-text" style="text-align: left;">先に範囲を指定し、保存時に1280×670pxへ変換します</span>
+            <button type="button" id="note-reset-btn" class="secondary-btn">位置リセット</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="note-export-card" class="card hidden">
+        <div class="section-label">
+          <span>保存形式</span>
+        </div>
+        <div class="format-row">
+          <button type="button" class="seg-btn active" data-note-fmt="png">PNG（くっきり・初期値）</button>
+          <button type="button" class="seg-btn" data-note-fmt="jpeg">JPEG（軽量・写真向き）</button>
+        </div>
+        <button type="button" id="note-download-btn" class="primary-btn">
+          1280 × 670 px で保存する
+        </button>
+        <p id="note-status" class="status-msg"></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "denkiinu_screenshot_cropper_v1";
+      const NOTE_W = 1280;
+      const NOTE_H = 670;
+      const MAX_TOTAL_CUT = 90;
+
+      // ---------- 共通ユーティリティ ----------
+      const loadSettings = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return {
+            top: clamp(Number(parsed.top) || 0, 0, MAX_TOTAL_CUT),
+            bottom: clamp(Number(parsed.bottom) || 0, 0, MAX_TOTAL_CUT),
+            eraseMode: parsed.eraseMode === "fill" ? "fill" : "trim"
+          };
+        } catch (e) {
+          return null;
+        }
+      };
+
+      const saveSettings = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            top: cropState.top,
+            bottom: cropState.bottom,
+            eraseMode: cropState.eraseMode
+          }));
+        } catch (e) {
+          // プライベートモード等で保存できない場合は無視
+        }
+      };
+
+      const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+      const round1 = (val) => Math.round(val * 10) / 10;
+
+      const stripExt = (name) => {
+        const idx = name.lastIndexOf(".");
+        return idx > 0 ? name.slice(0, idx) : name;
+      };
+
+      const triggerDownload = (blob, filename) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+
+      const loadImageFromFile = (file) => ne

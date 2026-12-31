@@ -1,4 +1,4 @@
-<!-- ================= ここからパーツ1（CSS・HTML） ================= -->
+<!-- === パーツ1 開始 (<head> 〜 <style>) === -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -8,556 +8,691 @@
   <meta name="theme-color" content="#f8fafc">
   <title>スクショ上下カット＆noteサムネ作成機</title>
   <style>
-:root{color-scheme:light only;--bg:#f8fafc;--surface:#ffffff;--surface-sub:#f1f5f9;--text:#0f172a;--text-muted:#475569;--border:#cbd5e1;--border-light:#e2e8f0;--accent:#2563eb;--accent-dark:#1d4ed8;--accent-soft:#eff6ff;--danger:#dc2626;--danger-soft:rgba(220,38,38,0.22);--radius:14px;--shadow:0 2px 10px rgba(15,23,42,0.06);}
-*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background-color:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5;overflow-x:hidden;min-height:100vh;}
-.app{width:100%;max-width:520px;margin:0 auto;padding:12px 12px 32px;}
-.header{margin-bottom:12px;padding:2px 2px 0;}
-.header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--text);}
-.header p{margin:2px 0 0;font-size:12px;color:var(--text-muted);}
-.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-sub);padding:4px;border-radius:12px;border:1px solid var(--border-light);margin-bottom:12px;}
-.mode-tab{appearance:none;border:none;background:transparent;color:var(--text-muted);font-size:13px;font-weight:700;padding:10px 8px;border-radius:9px;cursor:pointer;transition:background 0.15s ease,color 0.15s ease,box-shadow 0.15s ease;}
-.mode-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(15,23,42,0.1);}
-.panel{display:none;}
-.panel.active{display:block;}
-.card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);}
-.section-label{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;}
-.value-badge{font-variant-numeric:tabular-nums;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;}
-.file-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 14px;background:var(--accent-soft);color:var(--accent);border:2px dashed #93c5fd;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:background 0.15s ease;}
-.file-btn:active{background:#dbeafe;}
-.file-input{display:none;}
-.seg-group{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-sub);padding:4px;border-radius:10px;}
-.seg-btn{appearance:none;border:none;background:transparent;color:var(--text-muted);font-size:13px;font-weight:700;padding:9px 6px;border-radius:8px;cursor:pointer;}
-.seg-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(15,23,42,0.12);}
-.preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
-.preset-row:last-child{margin-bottom:0;}
-.preset-btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:700;line-height:1.25;transition:border-color 0.12s,background 0.12s,color 0.12s;}
-.preset-btn span.pct{font-size:11px;color:var(--text-muted);font-weight:600;font-variant-numeric:tabular-nums;}
-.preset-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);}
-.preset-btn.active span.pct{color:var(--accent);}
-.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
-.preview-stage{position:relative;display:inline-block;max-width:100%;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#e2e8f0;line-height:0;}
-.preview-stage img{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;pointer-events:none;}
-.mask-overlay{position:absolute;left:0;right:0;pointer-events:none;background:var(--danger-soft);transition:background 0.15s ease;}
-.mask-overlay.black-mode{background:rgba(0,0,0,0.92);}
-.mask-top{top:0;height:5.5%;}
-.mask-bottom{bottom:0;height:12%;}
-.cut-line{position:absolute;left:0;right:0;height:36px;margin-top:-18px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;z-index:10;}
-.cut-line::before{content:"";display:block;width:100%;height:3px;background:var(--danger);box-shadow:0 0 0 1px rgba(255,255,255,0.9);}
-.cut-handle{position:absolute;right:8px;background:var(--danger);color:#ffffff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;line-height:1.2;box-shadow:0 1px 4px rgba(0,0,0,0.25);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.hint-text{font-size:12px;color:var(--text-muted);margin:0;text-align:center;}
-.size-info{font-size:12px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;background:var(--surface-sub);padding:4px 10px;border-radius:999px;}
-.thumb-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;margin-top:4px;}
-.thumb-item{flex:0 0 auto;width:56px;height:56px;border-radius:8px;overflow:hidden;border:2px solid var(--border-light);padding:0;background:#e2e8f0;cursor:pointer;}
-.thumb-item.active{border-color:var(--accent);}
-.thumb-item img{width:100%;height:100%;object-fit:cover;display:block;}
-.primary-btn{appearance:none;width:100%;border:none;background:var(--accent);color:#ffffff;font-size:15px;font-weight:800;padding:13px 16px;border-radius:12px;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.25);transition:background 0.15s ease,transform 0.08s ease;}
-.primary-btn:active{background:var(--accent-dark);transform:scale(0.99);}
-.primary-btn:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed;}
-.secondary-btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;}
-.secondary-btn:active{background:var(--surface-sub);}
-.batch-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
-.batch-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border-light);border-radius:10px;background:var(--surface);}
-.batch-thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#e2e8f0;flex-shrink:0;}
-.batch-meta{flex:1;min-width:0;}
-.batch-name{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.batch-dims{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;}
-.batch-save-btn{appearance:none;border:1px
-<!-- ================= ここからパーツ2（JavaScript・末尾） ================= -->
+    :root {
+      color-scheme: light only;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-sub: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.22);
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+    }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .mode-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.12);
+      border-color: #bfdbfe;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .value-badge {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .file-input { display: none; }
+    .seg-group, .format-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .format-row { margin-bottom: 12px; }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-row:last-child { margin-bottom: 0; }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .preset-btn span.pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .preset-btn.active span.pct { color: var(--accent); }
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .preview-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      line-height: 0;
+    }
+    .preview-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 58vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+    .mask-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      background: var(--danger-soft);
+    }
+    .mask-overlay.black-mode { background: rgba(0, 0, 0, 0.92); }
+    .mask-top { top: 0; height: 5.5%; }
+    .mask-bottom { bottom: 0; height: 12%; }
+    .cut-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      margin-top: -18px;
+      cursor: ns-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+    .cut-line::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 3px;
+      background: var(--danger);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+    .cut-handle {
+      position: absolute;
+      right: 8px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      text-align: center;
+    }
+    .size-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      margin-top: 4px;
+    }
+    .thumb-item {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border-light);
+      padding: 0;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+    .thumb-item.active { border-color: var(--accent); }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .primary-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .batch-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .batch-thumb { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .batch-meta { flex: 1; min-width: 0; }
+    .batch-name { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .batch-dims { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+    .batch-save-btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .batch-save-btn.done { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+    .status-msg { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; text-align: center; min-height: 18px; }
+    .note-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1280 / 670;
+      background: var(--accent-soft);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .note-stage img { position: absolute; top: 0; left: 0; max-width: none; max-height: none; pointer-events: none; transform-origin: top left; }
+    .note-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+    .note-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 16px;
+    }
+    .slider-wrap { margin-top: 12px; }
+    .range-input { width: 100%; height: 28px; accent-color: var(--accent); cursor: pointer; }
+    .action-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<!-- === パーツ1 終了 === -->
+<!-- === パーツ2 開始 (<body> 〜 HTML構造) === -->
+<body>
+<div class="app">
+  <header class="header">
+    <h1>スクショ上下カット＆noteサムネ作成機</h1>
+    <p>端末内だけで処理・保存（元画像は変更されません）</p>
+  </header>
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" class="mode-tab active" data-tab="crop">スクショ上下消去</button>
+    <button type="button" class="mode-tab" data-tab="note">noteサムネ作成</button>
+  </nav>
+  <section id="panel-crop" class="panel active">
+    <div class="card">
+      <label class="file-btn" for="crop-file-input">＋ スクショを選択（複数枚まとめて可）</label>
+      <input id="crop-file-input" class="file-input" type="file" accept="image/*" multiple>
+    </div>
+    <div class="card">
+      <div class="section-label"><span>消去方式</span></div>
+      <div class="seg-group">
+        <button type="button" class="seg-btn active" data-erase-mode="trim">切り取り（トリミング）</button>
+        <button type="button" class="seg-btn" data-erase-mode="fill">塗りつぶし（黒塗り）</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">
+        <span>上部の消去位置</span>
+        <span id="top-pct-badge" class="value-badge">上から 5.5%</span>
+      </div>
+      <div class="preset-row" id="top-presets">
+        <button type="button" class="preset-btn" data-side="top" data-val="0">なし<span class="pct">0%</span></button>
+        <button type="button" class="preset-btn active" data-side="top" data-val="5.5">標準<span class="pct">5.5%</span></button>
+        <button type="button" class="preset-btn" data-side="top" data-val="13.5">深め<span class="pct">13.5%</span></button>
+      </div>
+      <div class="section-label">
+        <span>下部の消去位置</span>
+        <span id="bottom-pct-badge" class="value-badge">下から 12.0%</span>
+      </div>
+      <div class="preset-row" id="bottom-presets">
+        <button type="button" class="preset-btn" data-side="bottom" data-val="0">なし<span class="pct">0%</span></button>
+        <button type="button" class="preset-btn active" data-side="bottom" data-val="12.0">標準<span class="pct">12.0%</span></button>
+        <button type="button" class="preset-btn" data-side="bottom" data-val="19.5">深め<span class="pct">19.5%</span></button>
+      </div>
+    </div>
+    <div id="crop-preview-card" class="card hidden">
+      <div class="section-label">
+        <span>プレビュー（赤い線を上下スライドして微調整）</span>
+        <button type="button" id="crop-clear-btn" class="secondary-btn">画像クリア</button>
+      </div>
+      <div class="preview-wrap">
+        <div id="preview-stage" class="preview-stage">
+          <img id="preview-img" alt="プレビュー">
+          <div id="mask-top" class="mask-overlay mask-top"></div>
+          <div id="mask-bottom" class="mask-overlay mask-bottom"></div>
+          <div id="line-top" class="cut-line" style="top:5.5%;"><span id="handle-top" class="cut-handle">上 5.5%</span></div>
+          <div id="line-bottom" class="cut-line" style="top:88%;"><span id="handle-bottom" class="cut-handle">下 12.0%</span></div>
+        </div>
+        <div id="crop-size-info" class="size-info">-</div>
+        <p class="hint-text">調整位置は自動記憶され、次回起動時も引き継がれます。</p>
+      </div>
+      <div id="thumb-strip" class="thumb-strip hidden"></div>
+    </div>
+    <div id="crop-export-card" class="card hidden">
+      <button type="button" id="batch-download-btn" class="primary-btn">画像を保存する（PNG）</button>
+      <p id="crop-status" class="status-msg"></p>
+      <div id="batch-list" class="batch-list"></div>
+    </div>
+  </section>
+  <section id="panel-note" class="panel">
+    <div class="card">
+      <label class="file-btn" for="note-file-input">＋ サムネ元の画像を選択</label>
+      <input id="note-file-input" class="file-input" type="file" accept="image/*">
+    </div>
+    <div class="card">
+      <div class="section-label">
+        <span>1280 : 670 固定比率枠<br>（画像を指で移動）</span>
+        <span class="value-badge">出力 1280×670px</span>
+      </div>
+      <div id="note-stage" class="note-stage">
+        <div id="note-empty" class="note-empty">画像を選ぶと、ここに 1280 : 670<br>の比率枠で表示されます</div>
+        <img id="note-img" class="hidden" alt="noteサムネ編集中">
+        <div id="note-grid" class="note-grid hidden"></div>
+      </div>
+      <div id="note-controls" class="hidden">
+        <div class="slider-wrap">
+          <div class="section-label"><span>拡大率</span><span id="note-zoom-badge" class="value-badge">100%</span></div>
+          <input id="note-zoom" class="range-input" type="range" min="100" max="300" step="1" value="100">
+        </div>
+        <div class="action-row">
+          <span class="hint-text" style="text-align:left;">先に範囲を指定し、保存時に1280×670pxへ変換します</span>
+          <button type="button" id="note-reset-btn" class="secondary-btn">位置リセット</button>
+        </div>
+      </div>
+    </div>
+    <div id="note-export-card" class="card hidden">
+      <div class="section-label"><span>保存形式</span></div>
+      <div class="format-row">
+        <button type="button" class="seg-btn active" data-note-fmt="png">PNG（くっきり・初期値）</button>
+        <button type="button" class="seg-btn" data-note-fmt="jpeg">JPEG（軽量・写真向き）</button>
+      </div>
+      <button type="button" id="note-download-btn" class="primary-btn">1280 × 670 px で保存する</button>
+      <p id="note-status" class="status-msg"></p>
+    </div>
+  </section>
+</div>
+<!-- === パーツ2 終了 === -->
+<!-- === パーツ3 開始 (<script> 前半) === -->
 <script>
 (() => {
-"use strict";
-const STORAGE_KEY = "denkiinu_screenshot_cropper_v1";
-const NOTE_W = 1280;
-const NOTE_H = 670;
-const MAX_TOTAL_CUT = 90;
-const loadSettings = () => {
-try {
-const raw = localStorage.getItem(STORAGE_KEY);
-if (!raw) return null;
-const parsed = JSON.parse(raw);
-return {
-top: clamp(Number(parsed.top) || 0, 0, MAX_TOTAL_CUT),
-bottom: clamp(Number(parsed.bottom) || 0, 0, MAX_TOTAL_CUT),
-eraseMode: parsed.eraseMode === "fill" ? "fill" : "trim"
-};
-} catch (e) {
-return null;
-}
-};
-const saveSettings = () => {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify({
-top: cropState.top,
-bottom: cropState.bottom,
-eraseMode: cropState.eraseMode
-}));
-} catch (e) {
-}
-};
-const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
-const round1 = (val) => Math.round(val * 10) / 10;
-const stripExt = (name) => {
-const idx = name.lastIndexOf(".");
-return idx > 0 ? name.slice(0, idx) : name;
-};
-const triggerDownload = (blob, filename) => {
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = filename;
-document.body.appendChild(a);
-a.click();
-a.remove();
-setTimeout(() => URL.revokeObjectURL(url), 4000);
-};
-const loadImageFromFile = (file) => new Promise((resolve, reject) => {
-const url = URL.createObjectURL(file);
-const img = new Image();
-img.onload = () => resolve({ img, url, name: file.name, w: img.naturalWidth, h: img.naturalHeight });
-img.onerror = () => {
-URL.revokeObjectURL(url);
-reject(new Error("画像の読み込みに失敗しました"));
-};
-img.src = url;
-});
-const canvasToBlob = (canvas, mime, quality) => new Promise((resolve) => {
-canvas.toBlob((blob) => resolve(blob), mime, quality);
-});
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const modeTabs = document.querySelectorAll(".mode-tab");
-const panelCrop = document.getElementById("panel-crop");
-const panelNote = document.getElementById("panel-note");
-modeTabs.forEach((tab) => {
-tab.addEventListener("click", () => {
-const target = tab.dataset.tab;
-modeTabs.forEach((t) => t.classList.toggle("active", t === tab));
-panelCrop.classList.toggle("active", target === "crop");
-panelNote.classList.toggle("active", target === "note");
-if (target === "note" && noteState.item) {
-requestAnimationFrame(() => updateNoteLayout());
-}
-});
-});
-const saved = loadSettings();
-const cropState = {
-top: saved ? saved.top : 5.5,
-bottom: saved ? saved.bottom : 12.0,
-eraseMode: saved ? saved.eraseMode : "trim",
-items: [],
-activeIndex: 0
-};
-if (cropState.top + cropState.bottom > MAX_TOTAL_CUT) {
-cropState.bottom = round1(MAX_TOTAL_CUT - cropState.top);
-}
-const cropFileInput = document.getElementById("crop-file-input");
-const eraseBtns = document.querySelectorAll("[data-erase-mode]");
-const presetBtns = document.querySelectorAll(".preset-btn");
-const topPctBadge = document.getElementById("top-pct-badge");
-const bottomPctBadge = document.getElementById("bottom-pct-badge");
-const cropPreviewCard = document.getElementById("crop-preview-card");
-const cropExportCard = document.getElementById("crop-export-card");
-const previewStage = document.getElementById("preview-stage");
-const previewImg = document.getElementById("preview-img");
-const maskTop = document.getElementById("mask-top");
-const maskBottom = document.getElementById("mask-bottom");
-const lineTop = document.getElementById("line-top");
-const lineBottom = document.getElementById("line-bottom");
-const handleTop = document.getElementById("handle-top");
-const handleBottom = document.getElementById("handle-bottom");
-const cropSizeInfo = document.getElementById("crop-size-info");
-const thumbStrip = document.getElementById("thumb-strip");
-const batchList = document.getElementById("batch-list");
-const batchDownloadBtn = document.getElementById("batch-download-btn");
-const cropClearBtn = document.getElementById("crop-clear-btn");
-const cropStatus = document.getElementById("crop-status");
-const calcCropBox = (w, h) => {
-const topPx = Math.round(h * (cropState.top / 100));
-const bottomPx = Math.round(h * (cropState.bottom / 100));
-const outH = cropState.eraseMode === "trim"
-? Math.max(1, h - topPx - bottomPx)
-: h;
-return { topPx, bottomPx, outW: w, outH };
-};
-const renderCropUI = () => {
-const t = round1(cropState.top);
-const b = round1(cropState.bottom);
-topPctBadge.textContent = `上から ${t.toFixed(1)}%`;
-bottomPctBadge.textContent = `下から ${b.toFixed(1)}%`;
-eraseBtns.forEach((btn) => {
-btn.classList.toggle("active", btn.dataset.eraseMode === cropState.eraseMode);
-});
-presetBtns.forEach((btn) => {
-const side = btn.dataset.side;
-const val = Number(btn.dataset.val);
-const current = side === "top" ? t : b;
-btn.classList.toggle("active", Math.abs(current - val) < 0.05);
-});
-const isFill = cropState.eraseMode === "fill";
-maskTop.classList.toggle("black-mode", isFill);
-maskBottom.classList.toggle("black-mode", isFill);
-maskTop.style.height = `${t}%`;
-maskBottom.style.height = `${b}%`;
-lineTop.style.top = `${t}%`;
-lineBottom.style.top = `${100 - b}%`;
-handleTop.textContent = `上 ${t.toFixed(1)}%`;
-handleBottom.textContent = `下 ${b.toFixed(1)}%`;
-const active = cropState.items[cropState.activeIndex];
-if (active) {
-const box = calcCropBox(active.w, active.h);
-const modeLabel = isFill ? "黒塗り" : "切り取り後";
-cropSizeInfo.textContent = `元 ${active.w}×${active.h}px → ${modeLabel} ${box.outW}×${box.outH}px`;
-}
-const dimEls = batchList.querySelectorAll("[data-dim-idx]");
-dimEls.forEach((el) => {
-const item = cropState.items[Number(el.dataset.dimIdx)];
-if (!item) return;
-const box = calcCropBox(item.w, item.h);
-el.textContent = `${item.w}×${item.h} → ${box.outW}×${box.outH}px`;
-});
-};
-const renderBatchItems = () => {
-thumbStrip.innerHTML = "";
-batchList.innerHTML = "";
-const hasItems = cropState.items.length > 0;
-cropPreviewCard.classList.toggle("hidden", !hasItems);
-cropExportCard.classList.toggle("hidden", !hasItems);
-if (!hasItems) {
-cropStatus.textContent = "";
-return;
-}
-const active = cropState.items[cropState.activeIndex];
-previewImg.src = active.url;
-thumbStrip.classList.toggle("hidden", cropState.items.length <= 1);
-cropState.items.forEach((item, idx) => {
-const tBtn = document.createElement("button");
-tBtn.type = "button";
-tBtn.className = "thumb-item" + (idx === cropState.activeIndex ? " active" : "");
-const tImg = document.createElement("img");
-tImg.src = item.url;
-tImg.alt = item.name;
-tBtn.appendChild(tImg);
-tBtn.addEventListener("click", () => {
-cropState.activeIndex = idx;
-previewImg.src = item.url;
-thumbStrip.querySelectorAll(".thumb-item").forEach((el, i) => {
-el.classList.toggle("active", i === idx);
-});
-renderCropUI();
-});
-thumbStrip.appendChild(tBtn);
-const row = document.createElement("div");
-row.className = "batch-item";
-const bThumb = document.createElement("img");
-bThumb.className = "batch-thumb";
-bThumb.src = item.url;
-bThumb.alt = "";
-const meta = document.createElement("div");
-meta.className = "batch-meta";
-const nameEl = document.createElement("div");
-nameEl.className = "batch-name";
-nameEl.textContent = item.name;
-const dimEl = document.createElement("div");
-dimEl.className = "batch-dims";
-dimEl.dataset.dimIdx = String(idx);
-const box = calcCropBox(item.w, item.h);
-dimEl.textContent = `${item.w}×${item.h} → ${box.outW}×${box.outH}px`;
-meta.appendChild(nameEl);
-meta.appendChild(dimEl);
-const sBtn = document.createElement("button");
-sBtn.type = "button";
-sBtn.className = "batch-save-btn";
-sBtn.dataset.saveIdx = String(idx);
-sBtn.textContent = "保存";
-sBtn.addEventListener("click", async () => {
-await downloadProcessedItem(item, sBtn);
-});
-row.appendChild(bThumb);
-row.appendChild(meta);
-row.appendChild(sBtn);
-batchList.appendChild(row);
-});
-batchDownloadBtn.textContent = cropState.items.length === 1
-? "画像を保存する（PNG）"
-: `${cropState.items.length}枚をすべて連続保存（PNG）`;
-renderCropUI();
-};
-const processItemToBlob = async (item) => {
-const { topPx, bottomPx, outW, outH } = calcCropBox(item.w, item.h);
-const canvas = document.createElement("canvas");
-canvas.width = outW;
-canvas.height = outH;
-const ctx = canvas.getContext("2d");
-if (cropState.eraseMode === "trim") {
-ctx.drawImage(item.img, 0, topPx, item.w, outH, 0, 0, outW, outH);
-} else {
-ctx.drawImage(item.img, 0, 0, item.w, item.h);
-ctx.fillStyle = "#000000";
-if (topPx > 0) ctx.fillRect(0, 0, item.w, topPx);
-if (bottomPx > 0) ctx.fillRect(0, item.h - bottomPx, item.w, bottomPx);
-}
-return canvasToBlob(canvas, "image/png");
-};
-const downloadProcessedItem = async (item, btnEl) => {
-const blob = await processItemToBlob(item);
-const suffix = cropState.eraseMode === "trim" ? "_trimmed" : "_masked";
-triggerDownload(blob, `${stripExt(item.name)}${suffix}.png`);
-if (btnEl) {
-btnEl.classList.add("done");
-btnEl.textContent = "済";
-}
-};
-const clearCropItems = () => {
-cropState.items.forEach((it) => URL.revokeObjectURL(it.url));
-cropState.items = [];
-cropState.activeIndex = 0;
-cropFileInput.value = "";
-renderBatchItems();
-};
-cropFileInput.addEventListener("change", async (e) => {
-const files = Array.from(e.target.files || []);
-if (!files.length) return;
-cropStatus.textContent = "読み込み中...";
-try {
-const loaded = await Promise.all(files.map(loadImageFromFile));
-cropState.items.forEach((it) => URL.revokeObjectURL(it.url));
-cropState.items = loaded;
-cropState.activeIndex = 0;
-cropStatus.textContent = "";
-renderBatchItems();
-} catch (err) {
-cropStatus.textContent = "一部画像の読み込みに失敗しました。別の画像でお試しください。";
-}
-});
-cropClearBtn.addEventListener("click", clearCropItems);
-eraseBtns.forEach((btn) => {
-btn.addEventListener("click", () => {
-cropState.eraseMode = btn.dataset.eraseMode;
-saveSettings();
-renderCropUI();
-});
-});
-presetBtns.forEach((btn) => {
-btn.addEventListener("click", () => {
-const side = btn.dataset.side;
-const val = Number(btn.dataset.val);
-if (side === "top") {
-cropState.top = clamp(val, 0, MAX_TOTAL_CUT - cropState.bottom);
-} else {
-cropState.bottom = clamp(val, 0, MAX_TOTAL_CUT - cropState.top);
-}
-saveSettings();
-renderCropUI();
-});
-});
-let dragSide = null;
-const onLinePointerDown = (side) => (e) => {
-dragSide = side;
-e.currentTarget.setPointerCapture(e.pointerId);
-e.preventDefault();
-};
-const onLinePointerMove = (e) => {
-if (!dragSide) return;
-const rect = previewStage.getBoundingClientRect();
-if (rect.height <= 0) return;
-const yPct = clamp(((e.clientY - rect.top) / rect.height) * 100, 0, 100);
-if (dragSide === "top") {
-cropState.top = round1(clamp(yPct, 0, MAX_TOTAL_CUT - cropState.bottom));
-} else {
-const fromBottom = 100 - yPct;
-cropState.bottom = round1(clamp(fromBottom, 0, MAX_TOTAL_CUT - cropState.top));
-}
-renderCropUI();
-};
-const onLinePointerUp = () => {
-if (!dragSide) return;
-dragSide = null;
-saveSettings();
-};
-lineTop.addEventListener("pointerdown", onLinePointerDown("top"));
-lineBottom.addEventListener("pointerdown", onLinePointerDown("bottom"));
-lineTop.addEventListener("pointermove", onLinePointerMove);
-lineBottom.addEventListener("pointermove", onLinePointerMove);
-lineTop.addEventListener("pointerup", onLinePointerUp);
-lineBottom.addEventListener("pointerup", onLinePointerUp);
-lineTop.addEventListener("pointercancel", onLinePointerUp);
-lineBottom.addEventListener("pointercancel", onLinePointerUp);
-batchDownloadBtn.addEventListener("click", async () => {
-if (!cropState.items.length) return;
-batchDownloadBtn.disabled = true;
-const total = cropState.items.length;
-try {
-for (let i = 0; i < total; i++) {
-cropStatus.textContent = total > 1 ? `保存中... (${i + 1} / ${total})` : "保存中...";
-const btnEl = batchList.querySelector(`[data-save-idx="${i}"]`);
-await downloadProcessedItem(cropState.items[i], btnEl);
-if (i < total - 1) await sleep(450);
-}
-cropStatus.textContent = total > 1
-? "連続保存を実行しました。抜けた画像があれば下の個別ボタンで保存できます。"
-: "保存しました。";
-} finally {
-batchDownloadBtn.disabled = false;
-}
-});
-renderCropUI();
-const noteState = {
-item: null,
-zoom: 1,
-baseScale: 1,
-tx: 0,
-ty: 0,
-format: "png"
-};
-const noteFileInput = document.getElementById("note-file-input");
-const noteStage = document.getElementById("note-stage");
-const noteEmpty = document.getElementById("note-empty");
-const noteImg = document.getElementById("note-img");
-const noteGrid = document.getElementById("note-grid");
-const noteControls = document.getElementById("note-controls");
-const noteZoom = document.getElementById("note-zoom");
-const noteZoomBadge = document.getElementById("note-zoom-badge");
-const noteResetBtn = document.getElementById("note-reset-btn");
-const noteExportCard = document.getElementById("note-export-card");
-const noteFmtBtns = document.querySelectorAll("[data-note-fmt]");
-const noteDownloadBtn = document.getElementById("note-download-btn");
-const noteStatus = document.getElementById("note-status");
-const clampNoteOffset = () => {
-if (!noteState.item) return;
-const rect = noteStage.getBoundingClientRect();
-const scale = noteState.baseScale * noteState.zoom;
-const dispW = noteState.item.w * scale;
-const dispH = noteState.item.h * scale;
-const minTx = Math.min(0, rect.width - dispW);
-const minTy = Math.min(0, rect.height - dispH);
-noteState.tx = clamp(noteState.tx, minTx, 0);
-noteState.ty = clamp(noteState.ty, minTy, 0);
-};
-const applyNoteTransform = () => {
-if (!noteState.item) return;
-const scale = noteState.baseScale * noteState.zoom;
-noteImg.style.width = `${noteState.item.w}px`;
-noteImg.style.height = `${noteState.item.h}px`;
-noteImg.style.transform = `translate3d(${noteState.tx}px, ${noteState.ty}px, 0) scale(${scale})`;
-noteZoomBadge.textContent = `${Math.round(noteState.zoom * 100)}%`;
-};
-const updateNoteLayout = (resetPosition = false) => {
-if (!noteState.item) return;
-const rect = noteStage.getBoundingClientRect();
-if (rect.width <= 0 || rect.height <= 0) return;
-const prevScale = noteState.baseScale * noteState.zoom;
-noteState.baseScale = Math.max(rect.width / noteState.item.w, rect.height / noteState.item.h);
-if (resetPosition) {
-noteState.zoom = 1;
-noteZoom.value = "100";
-const scale = noteState.baseScale;
-noteState.tx = (rect.width - noteState.item.w * scale) / 2;
-noteState.ty = (rect.height - noteState.item.h * scale) / 2;
-} else if (prevScale > 0) {
-const newScale = noteState.baseScale * noteState.zoom;
-const cx = rect.width / 2;
-const cy = rect.height / 2;
-const imgCx = (cx - noteState.tx) / prevScale;
-const imgCy = (cy - noteState.ty) / prevScale;
-noteState.tx = cx - imgCx * newScale;
-noteState.ty = cy - imgCy * newScale;
-}
-clampNoteOffset();
-applyNoteTransform();
-};
-noteFileInput.addEventListener("change", async (e) => {
-const file = e.target.files && e.target.files[0];
-if (!file) return;
-try {
-const loaded = await loadImageFromFile(file);
-if (noteState.item) URL.revokeObjectURL(noteState.item.url);
-noteState.item = loaded;
-noteImg.src = loaded.url;
-noteImg.classList.remove("hidden");
-noteGrid.classList.remove("hidden");
-noteEmpty.classList.add("hidden");
-noteControls.classList.remove("hidden");
-noteExportCard.classList.remove("hidden");
-noteStatus.textContent = `元サイズ: ${loaded.w}×${loaded.h}px`;
-requestAnimationFrame(() => updateNoteLayout(true));
-} catch (err) {
-noteStatus.textContent = "画像の読み込みに失敗しました。";
-}
-});
-noteZoom.addEventListener("input", () => {
-if (!noteState.item) return;
-const rect = noteStage.getBoundingClientRect();
-const prevScale = noteState.baseScale * noteState.zoom;
-noteState.zoom = Number(noteZoom.value) / 100;
-const newScale = noteState.baseScale * noteState.zoom;
-const cx = rect.width / 2;
-const cy = rect.height / 2;
-const imgCx = (cx - noteState.tx) / prevScale;
-const imgCy = (cy - noteState.ty) / prevScale;
-noteState.tx = cx - imgCx * newScale;
-noteState.ty = cy - imgCy * newScale;
-clampNoteOffset();
-applyNoteTransform();
-});
-noteResetBtn.addEventListener("click", () => {
-updateNoteLayout(true);
-});
-let noteDrag = null;
-noteStage.addEventListener("pointerdown", (e) => {
-if (!noteState.item) return;
-noteDrag = { x: e.clientX, y: e.clientY, tx: noteState.tx, ty: noteState.ty };
-noteStage.setPointerCapture(e.pointerId);
-e.preventDefault();
-});
-noteStage.addEventListener("pointermove", (e) => {
-if (!noteDrag) return;
-noteState.tx = noteDrag.tx + (e.clientX - noteDrag.x);
-noteState.ty = noteDrag.ty + (e.clientY - noteDrag.y);
-clampNoteOffset();
-applyNoteTransform();
-});
-const endNoteDrag = () => {
-noteDrag = null;
-};
-noteStage.addEventListener("pointerup", endNoteDrag);
-noteStage.addEventListener("pointercancel", endNoteDrag);
-window.addEventListener("resize", () => {
-if (noteState.item && panelNote.classList.contains("active")) {
-updateNoteLayout(false);
-}
-});
-noteFmtBtns.forEach((btn) => {
-btn.addEventListener("click", () => {
-noteState.format = btn.dataset.noteFmt;
-noteFmtBtns.forEach((b) => b.classList.toggle("active", b === btn));
-});
-});
-noteDownloadBtn.addEventListener("click", async () => {
-if (!noteState.item) return;
-const rect = noteStage.getBoundingClientRect();
-const scale = noteState.baseScale * noteState.zoom;
-const sx = clamp(-noteState.tx / scale, 0, noteState.item.w);
-const sy = clamp(-noteState.ty / scale, 0, noteState.item.h);
-const sw = clamp(rect.width / scale, 1, noteState.item.w - sx);
-const sh = clamp(rect.height / scale, 1, noteState.item.h - sy);
-const canvas = document.createElement("canvas");
-canvas.width = NOTE_W;
-canvas.height = NOTE_H;
-const ctx = canvas.getContext("2d");
-ctx.fillStyle = "#ffffff";
-ctx.fillRect(0, 0, NOTE_W, NOTE_H);
-ctx.imageSmoothingEnabled = true;
-ctx.imageSmoothingQuality = "high";
-ctx.drawImage(noteState.item.img, sx, sy, sw, sh, 0, 0, NOTE_W, NOTE_H);
-const isJpeg = noteState.format === "jpeg";
-const mime = isJpeg ? "image/jpeg" : "image/png";
-const ext = isJpeg ? "jpg" : "png";
-const blob = await canvasToBlob(canvas, mime, isJpeg ? 0.92 : undefined);
-triggerDownload(blob, `${stripExt(noteState.item.name)}_note_1280x670.${ext}`);
-noteStatus.textContent = `1280×670px（${ext.toUpperCase()}）で保存しました。`;
-});
-})();
-</script>
-</body>
-</html>
-<!-- ================= ここまでパーツ2（JavaScript・末尾） ================= -->
+  "use strict";
+  const STORAGE_KEY = "denkiinu_screenshot_cropper_v1";
+  const NOTE_W = 1280;
+  const NOTE_H = 670;
+  const MAX_TOTAL_CUT = 90;
+
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const stripExt = (n) => {
+    const i = n.lastIndexOf(".");
+    return i > 0 ? n.slice(0, i) : n;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const canvasToBlob = (c, m, q) => new Promise((r) => c.toBlob((b) => r(b), m, q));
+
+  const triggerDownload = (blob, name) => {
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  };
+
+  const loadImageFromFile = (file) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ img, url, name: file.name, w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("読み込み失敗"));
+    };
+    img.src = url;
+  });
+
+  const loadSettings = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      return {
+        top: clamp(Number(p.top) || 0, 0, MAX_TOTAL_CUT),
+        bottom: clamp(Number(p.bottom) || 0, 0, MAX_TOTAL_CUT),
+        eraseMode: p.eraseMode === "fill" ? "fill" : "trim"
+      };
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const saveSettings = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        top: cropState.top,
+        bottom: cropState.bottom,
+        eraseMode: cropState.eraseMode
+      }));
+    } catch (_) {}
+  };
+
+  const modeTabs = document.querySelectorAll(".mode-tab");
+  const panelCrop = document.getElementById("panel-crop");
+  const panelNote = document.getElementById("panel-note");
+  modeTabs.forEach((tab) => tab.addEventListener("click", () => {
+    const t = tab.dataset.tab;
+    modeTabs.forEach((x) => x.classList.toggle("active", x === tab));
+    panelCrop.classList.toggle("active", t === "crop");
+    panelNote.classList.toggle("active", t === "note");
+    if (t === "note" && noteState.item) requestAnimationFrame(() => updateNoteLayout());
+  }));
+
+  const saved = loadSettings();
+  const cropState = {
+    top: saved ? saved.top : 5.5,
+    bottom: saved ? saved.bottom : 12.0,
+    eraseMode: saved ? saved.eraseMode : "trim",
+    items: [],
+    activeIndex: 0
+  };
+  if (cropState.top + cropState.bottom > MAX_TOTAL_CUT) {
+    cropState.bottom = round1(MAX_TOTAL_CUT - cropState.top);
+  }
+
+  const cropFileInput = document.getElementById("crop-file-input");
+  const eraseBtns = document.querySelectorAll("[data-erase-mode]");
+  const presetBtns = document.querySelectorAll(".preset-btn");
+  const topPctBadge = document.getElementById("top-pct-badge");
+  const bottomPctBadge = document.getElementById("bottom-pct-badge");
+  const cropPreviewCard = document.getElementById("crop-preview-card");
+  const cropExportCard = document.getElementById("crop-export-card");
+  const previewStage = document.getElementById("preview-stage");
+  const previewImg = document.getElementById("preview-img");
+  const maskTop = document.getElementById("mask-top");
+  const maskBottom = document.getElementById("mask-bottom");
+  const lineTop = document.getElementById("line-top");
+  const lineBottom = document.getElementById("line-bottom");
+  const handleTop = document.getElementById("handle-top");
+  const handleBottom = document.getElementById("handle-bottom");
+  const cropSizeInfo = document.getElementById("crop-size-info");
+  const thumbStrip = document.getElementById("thumb-strip");
+  const batchList = document.getElementById("batch-list");
+  const batchDownloadBtn = document.getElementById("batch-download-btn");
+  const cropClearBtn = document.getElementById("crop-clear-btn");
+  const cropStatus = document.getElementById("crop-status");
+
+  const calcCropBox = (w, h) => {
+    const topPx = Math.round(h * (cropState.top / 100));
+    const bottomPx = Math.round(h * (cropState.bottom / 100));
+    const outH = cropState.eraseMode === "trim" ? Math.max(1, h - topPx - bottomPx) : h;
+    return { topPx, bottomPx, outW: w, outH };
+  };
+
+  const renderCropUI = () => {
+    const t = round1(cropState.top);
+    const b = round1(cropState.bottom);
+    topPctBadge.textContent = `上から ${t.toFixed(1)}%`;
+    bottomPctBadge.textContent = `下から ${b.toFixed(1)}%`;
+    eraseBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.eraseMode === cropState.eraseMode));
+    presetBtns.forEach((btn) => {
+      const cur = btn.dataset.side === "top" ? t : b;
+      btn.classList.toggle("active", Math.abs(cur - Number(btn.dataset.val)) < 0.05);
+    });
+    const isFill = cropState.eraseMode === "fill";
+    maskTop.classList.toggle("black-mode", isFill);
+    maskBottom.classList.toggle("black-mode
+<!-- === パーツ4 開始 (<script> 後半 〜 </html>) === -->
+  const renderBatchItems = () => {
+    thumbStrip.innerHTML = "";
+    batchList.innerHTML = "";
+    const has = cropState.items.length > 0;
+    cropPreviewCard.classList.toggle("hidden", !has);
+    cropExportCard.classList.toggle("hidden", !has);
+    if (!has) {
+      cropStatus.textContent = "";
+      return;
+    }
+    const active = cropState.items[cropState.activeIndex];
+    previewImg.src = active.url;
+    thumbStrip.classList.toggle("hidden", cropState.items.length <= 1);
+    batchDownloadBtn.textContent = cropState.items.length > 1
+      ? `すべて連続保存（PNG・${cropState.items.length}枚）`
+      : "画像を保存する（PNG）";
+
+    cropState.items.forEach((item, idx) => {
+      const tBtn = document.createElement("button");
+      tBtn.type = "button";
+      tBtn.className = "thumb-item" + (idx === cropState.activeIndex ? " active" : "");
+      const tImg = document.createElement("img");
+      tImg.src = item.url;
+      tImg.alt = item.name;
+      tBtn.appendChild(tImg);
+      tBtn.addEventListener("click", () => {
+        cropState.activeIndex = idx;
+        previewImg.src = item.url;
+        thumbStrip.querySelectorAll(".thumb-item").forEach((el, i) => el.classList.toggle("active", i === idx));
+        renderCropUI();
+      });
+      thumbStrip.appendChild(tBtn);
+
+      const row = document.createElement("div");
+      row.className = "batch-item";
+      const bThumb = document.createElement("img");
+      bThumb.className = "batch-thumb";
+      bThumb.src = item.url;
+      bThumb.alt = "";
+      const meta = document.createElement("div");
+      meta.className = "batch-meta";
+      const nameEl = document.createElement("div");
+      nameEl.className = "batch-name";
+      nameEl.textContent = item.name;
+      const dimsEl = document.createElement("div");
+      dimsEl.className = "batch-dims";
+      dimsEl.dataset.dimIdx = String(idx);
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "batch-save-btn";
+      saveBtn.textContent = "保存";
+      saveBtn.addEventListener("click", () => exportCropItem(item, saveBtn));
+      meta.append(nameEl, dims
